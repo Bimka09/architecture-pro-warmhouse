@@ -40,17 +40,42 @@ app.MapGet("/temperature", (string? location, string? sensorId) =>
     {
         sensorId = resolvedSensorId,
         location = resolvedLocation,
-        temperature,
+        value = temperature,
         unit = "°C",
         timestamp = DateTime.UtcNow
     });
 });
 
-if (app.Environment.IsDevelopment())
+app.MapGet("/temperature/{sensorId}", (string sensorId) =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    var resolvedSensorId = string.IsNullOrEmpty(sensorId) ? string.Empty : sensorId;
+
+    var resolvedLocation = resolvedSensorId switch
+    {
+        "1" => "Living Room",
+        "2" => "Bedroom",
+        "3" => "Kitchen",
+        _ => "Unknown"
+    };
+
+
+    var random = new Random();
+    var temperature = Math.Round(random.NextDouble() * 30, 1);
+
+    return Results.Ok(new
+    {
+        sensorId = resolvedSensorId,
+        location = resolvedLocation,
+        value = temperature,
+        unit = "°C",
+        timestamp = DateTime.UtcNow
+    });
+});
+
+
+app.UseSwagger();
+app.UseSwaggerUI();
+
 
 app.UseAuthorization();
 
